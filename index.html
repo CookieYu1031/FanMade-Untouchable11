@@ -27,13 +27,7 @@
 <link rel="canonical" href="https://cookieyu1031.github.io/untouchable11/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 網頁字型改成非阻塞載入（先用系統字型顯示，載入後再換字型），避免 Google Fonts 較慢時整頁空白；載入完成後通知頁面重新量測標題 -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+Hebrew:wght@400;500;700;900&family=Noto+Sans+Arabic:wght@400;500;700;900&family=Noto+Sans+Thai:wght@400;500;700;900&family=Noto+Sans+Devanagari:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" id="webfonts">
-<script>
-// 非阻塞載入網頁字型（不使用 inline 事件屬性，方便日後加上嚴格的 CSP）：載入完成才套用，再通知頁面重新量測標題
-(function(){ var l = document.getElementById('webfonts'); function on(){ l.media = 'all'; if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ window.dispatchEvent(new Event('resize')); }); }
-  if (l.sheet) on(); else l.addEventListener('load', on, { once: true }); })();
-</script>
+<!-- 網頁字型：由下方「載入畫面的文字語言」腳本依目前語言動態載入（window.u11Fonts），只下載該語言字體堆疊裡用到的字族；沒有 JS 時才一次載入全部 -->
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+Hebrew:wght@400;500;700;900&family=Noto+Sans+Arabic:wght@400;500;700;900&family=Noto+Sans+Thai:wght@400;500;700;900&family=Noto+Sans+Devanagari:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
 <!-- 載入畫面（#loader）：樣式與內容全部內嵌，不依賴其他 CSS / JS；由 js/ui/loader.js 在第一次繪製完成後收起 -->
 <style>
@@ -122,6 +116,24 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
   document.documentElement.lang = H[k];
   document.documentElement.dir = (k === 'he' || k === 'ar') ? 'rtl' : 'ltr';   // 由右至左書寫的語言（同 js/i18n/i18n.js 的 LANG_INFO.dir）
   window.__u11Loader = T;
+  // 網頁字型（非阻塞：先用系統字型顯示，載入後再換字型並通知頁面重新量測標題；不使用 inline 事件屬性，方便日後加上嚴格的 CSP）
+  //   只載入目前語言字體堆疊裡的 Google Fonts 字族（字體堆疊見 css/base.css 與 js/i18n/i18n.js 的 LANG_INFO.font，三處要一致）；
+  //   切換語言時由 i18n.js 的 setLang 補載；語言選擇畫面要顯示各語言的原名稱，開啟時載入全部（'*'）
+  var FAM = { tc:'Noto+Sans+TC', sc:'Noto+Sans+SC', jp:'Noto+Sans+JP', kr:'Noto+Sans+KR', lat:'Noto+Sans', he:'Noto+Sans+Hebrew', ar:'Noto+Sans+Arabic', th:'Noto+Sans+Thai', hi:'Noto+Sans+Devanagari' };
+  var NEED = { zh:['tc'], en:['tc'], 'en-GB':['tc'], 'zh-CN':['sc','tc'], ja:['jp','tc'], ko:['kr','tc'], he:['he','lat'], ar:['ar','lat'], th:['th','lat'], hi:['hi','lat'] }, got = {};   // 其餘語言（拉丁 / 西里爾字母）= Noto Sans + Noto Sans TC
+  window.u11Fonts = function (lang) {
+    var fs = (lang === '*' ? Object.keys(FAM) : (NEED[lang] || ['lat', 'tc'])).filter(function (f) { return !got[f]; });
+    if (!fs.length) return;
+    fs.forEach(function (f) { got[f] = 1; });
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.media = 'print';
+    l.href = 'https://fonts.googleapis.com/css2?' + fs.map(function (f) { return 'family=' + FAM[f] + ':wght@400;500;700;900'; }).join('&') + '&display=swap';
+    l.addEventListener('load', function () { l.media = 'all'; if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.dispatchEvent(new Event('resize')); }); }, { once: true });
+    document.head.appendChild(l);
+  };
+  window.u11Fonts(k);
+  // 目前語言的語言檔（js/i18n/i18n.js 以動態 import 載入）：提早下載，不必等 main.js 執行到那裡
+  if (k !== 'en' && k !== 'en-GB') { var mp = document.createElement('link'); mp.rel = 'modulepreload'; mp.href = 'js/i18n/locales/' + k + '.js'; document.head.appendChild(mp); }
 })();
 </script>
 <link rel="stylesheet" href="css/base.css">
@@ -199,7 +211,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
     </section>
 
     <!-- 沉浸模式 + 直向窄視窗：純色底 + 「請轉為橫向」動畫（js/ui/immersive.js 控制顯示；亮 / 暗主題圖片切換沿用 css/help.css 的 .rulegif） -->
-    <div id="rotateHint" hidden role="img" data-i18n-title="tip.rotateHint"><figure class="rulegif"><img class="g-l" src="assets/rotate-device.gif" width="240" height="240" alt=""><img class="g-d" src="assets/rotate-device-dark.gif" width="240" height="240" alt=""></figure></div>
+    <div id="rotateHint" hidden role="img" data-i18n-title="tip.rotateHint"><figure class="rulegif"><img class="g-l" src="assets/rotate-device.gif" width="240" height="240" alt="" loading="lazy"><img class="g-d" src="assets/rotate-device-dark.gif" width="240" height="240" alt="" loading="lazy"></figure></div>
 
     <aside class="side">
       <section class="panel tray-panel" style="--c:var(--p6)">
@@ -226,7 +238,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 
 <div class="modal" id="helpModal">
   <div class="box">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:var(--p6);background:var(--p6)"><span data-i18n="help.title"></span><button type="button" class="ibtn ibtn--sm" id="helpClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <div class="help">
@@ -252,7 +264,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 
 <div class="modal" id="specialModal">
   <div class="box">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:var(--lvc);background:var(--lvc);color:var(--lvink,#2B2E4A)"><span data-i18n="sp.title"></span><button type="button" class="ibtn ibtn--sm" id="specialClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <div class="help" id="specialBody"></div>
@@ -261,7 +273,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 
 <div class="modal" id="groupModal">
   <div class="box">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:var(--p6);background:var(--p6)"><span data-i18n="grp.title"></span><button type="button" class="ibtn ibtn--sm" id="groupClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <div class="grpbody" id="groupBody"></div>
@@ -271,7 +283,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <div class="modal" id="infoModal">
   <div class="inforow">
   <div class="box">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:var(--blue);background:var(--blue)"><span data-i18n="info.title"></span><button type="button" class="ibtn ibtn--sm" id="infoClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <div class="help">
@@ -304,10 +316,10 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <div class="modal" id="solModal">
   <div class="solwrap">
     <div class="box">
-      <div class="panel" style="margin:0;border:0;border-radius:0">
+      <div class="panel panel--flat">
         <h2 id="solBar" style="--c:var(--p4);background:var(--p4)"><span id="solTitle"></span><button type="button" class="ibtn ibtn--sm" id="solClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
       </div>
-      <div id="solView" style="padding:16px;display:grid;place-items:center;overflow:auto;max-height:calc(100vh - 240px)"></div>
+      <div id="solView" style="padding:16px;display:grid;place-items:center;overflow:auto;max-height:calc(100vh - 240px);max-height:calc(100dvh - 240px)"></div>
       <div class="solmeta"><span id="solTime"></span><b id="solNick"></b></div>
     </div>
         <div class="navbar">
@@ -324,10 +336,10 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <div class="modal" id="statModal">
   <div class="statrow">
     <div class="box">
-      <div class="panel" style="margin:0;border:0;border-radius:0">
+      <div class="panel panel--flat">
         <h2 style="--c:var(--p4);background:var(--p4)"><span id="statTitle"></span><span style="display:flex;gap:10px;align-items:center"><button class="ibtn ibtn--sm" id="statNearBtn" type="button"></button><button type="button" class="ibtn ibtn--sm" id="statClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></h2>
       </div>
-      <div style="overflow:auto;max-height:calc(100vh - 160px)"><table class="stat" id="statTable"></table></div>
+      <div style="overflow:auto;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px)"><table class="stat" id="statTable"></table></div>
     </div>
     <div class="navbar" id="statNav">
       <div class="navgrp">
@@ -342,7 +354,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <div class="modal" id="rankModal">
   <div class="rankwrap" id="rankWrap">
     <div class="box rankbox" id="rankBox">
-      <div class="panel" style="margin:0;border:0;border-radius:0">
+      <div class="panel panel--flat">
         <h2 style="--c:var(--yel);background:var(--yel)"><span class="rtitle"><span data-i18n="rank.title" data-modal-title></span></span><span class="h2-acts"><button type="button" class="rjoin" id="swRank" data-noinitfocus role="switch" aria-checked="false" data-i18n-title="set.rank"><span class="rjoin-t" data-i18n="set.rank"></span><span class="rsw" aria-hidden="true"><i></i></span></button><button class="ibtn ibtn--sm" id="rankInfoBtn" type="button" data-i18n-title="tip.rankInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg></button><button class="ibtn ibtn--sm" id="rankClose" type="button" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></h2>
       </div>
       <div class="rankcols" id="rankCols"></div>
@@ -362,7 +374,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <div class="modal" id="rankInfoModal">
   <div class="rankwrap rinfowrap" id="rankInfoWrap">
     <div class="box rinfobox">
-      <div class="panel" style="margin:0;border:0;border-radius:0">
+      <div class="panel panel--flat">
         <h2 style="--c:var(--yel);background:var(--yel)"><span data-i18n="ri.title"></span><button class="ibtn ibtn--sm" id="rankInfoClose" type="button" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
       </div>
       <div class="rinfo" id="rankInfoBody"></div>
@@ -429,7 +441,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <!-- 問題回報（站內回報：登入的玩家填寫主旨與內文後提交，管理員在管理員面板查看） -->
 <div class="modal" id="reportModal">
   <div class="box rptbox">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:var(--blue);background:var(--blue)"><span data-i18n="set.report"></span><button type="button" class="ibtn ibtn--sm" id="rptClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <form class="rptform" id="rptForm" autocomplete="off">
@@ -444,7 +456,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 <div class="modal" id="adminModal">
   <div class="admwrap">
     <div class="box adminbox">
-      <div class="panel" style="margin:0;border:0;border-radius:0">
+      <div class="panel panel--flat">
         <h2 style="--c:var(--blue);background:var(--blue)"><span id="admTitle"></span><button type="button" class="ibtn ibtn--sm" id="admClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
       </div>
       <div class="admtabs"><div class="admtabs-l"><button type="button" class="admtab" data-tab="site" id="admTabSite"></button><button type="button" class="admtab" data-tab="levels" id="admTabLevels"></button></div><button type="button" class="admtab" data-tab="reports" id="admTabReports"></button></div>
@@ -463,7 +475,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 
 <div class="modal" id="boardResetModal">
   <div class="box" style="width:min(420px,100%)">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:#F28B8B;background:#F28B8B"><span data-i18n="brd.title"></span><button type="button" class="ibtn ibtn--sm" id="brdClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <div class="sdesc" style="padding:16px 18px 0;font-size:13.5px;color:var(--ink)" data-i18n="brd.desc"></div>
@@ -476,7 +488,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 
 <div class="modal" id="mergeModal" data-lock>
   <div class="box" style="width:min(440px,100%)">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:var(--blue);background:var(--blue)"><span data-i18n="merge.title"></span></h2>
     </div>
     <div class="sdesc" id="mergeDesc" style="padding:16px 18px 0;font-size:13.5px;color:var(--ink)"></div>
@@ -489,7 +501,7 @@ html[lang="hi"] #loader{font-family:"Noto Sans Devanagari","Noto Sans",system-ui
 
 <div class="modal" id="logoutModal">
   <div class="box" style="width:min(420px,100%)">
-    <div class="panel" style="margin:0;border:0;border-radius:0">
+    <div class="panel panel--flat">
       <h2 style="--c:#F28B8B;background:#F28B8B"><span data-i18n="logout.title"></span><button type="button" class="ibtn ibtn--sm" id="logoutClose" data-i18n-title="tip.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
     </div>
     <div class="sdesc" style="padding:16px 18px 0;font-size:13.5px;color:var(--ink)" data-i18n="logout.desc"></div>

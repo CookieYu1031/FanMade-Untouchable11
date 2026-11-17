@@ -207,6 +207,7 @@ export default {
     'toast.pick':`Hãy chọn một mảnh trên bảng trước`,
     'toast.reset':`Đã đặt lại bảng`,
     'toast.noUndo':`Không có gì để hoàn tác`,
+    'toast.storageFull':'Bộ nhớ thiết bị đã đầy – các thay đổi mới sẽ mất khi tải lại trang',
     'toast.new':(lv, n) => `Đã giải xong! Đã lưu lời giải mới (${lv}, #${n})`,
     'toast.dup':`Đã giải xong! Bạn đã thu thập lời giải này rồi (xoay và lật gương được tính là giống nhau).`,
     'toast.near':`Lời giải gần đúng +1`,

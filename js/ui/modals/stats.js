@@ -8,7 +8,7 @@ import { LEVEL_ORDER, LV_COLORS, LV_INK } from '../../core/config.js';
 import { loadBook } from '../../storage/book.js';
 import { settings, saveSettings } from '../../state/settings.js';
 import { state, lvTag, nearTotal, solvedGroups } from '../../state/state.js';
-import { $, pageDir } from '../dom.js';
+import { $, onResize, onPageKey, bindModal } from '../dom.js';
 import { EYE, EYE_OFF, starsHTML } from '../render-book.js';
 import { isSmall } from '../viewport.js';
 
@@ -82,7 +82,9 @@ function lockColumns(tbl, pageCount, render) {
   return `<colgroup>${W.filter(w => w > 0).map(w => `<col style="width:${(w / total * 100).toFixed(3)}%">`).join('')}</colgroup>`;
 }
 
+const statModal = $('statModal');
 export function renderStats() {
+  if (!statModal.classList.contains('open')) return;   // 視窗沒開：不必量測（開啟時會重新繪製）
   const book = loadBook(), near = !!settings.near, compact = isSmall() && near;
   const tbl = $('statTable'), wrap = tbl.parentElement, limit = Math.max(0, window.innerHeight - SOLID);
   tbl.classList.toggle('more', near);   // 窄視窗：「收錄進度」欄預設隱藏，按下「顯示更多資訊」才出現（見 stats.css）
@@ -110,18 +112,13 @@ export function renderStats() {
   $('statPrev').disabled = state.statPage === 0;                 // 沒有上一頁：箭頭仍顯示但不可點按
   $('statNext').disabled = state.statPage >= all.length - 1;     // 沒有下一頁：同上
 }
-const statModal = $('statModal');
 const turn = d => { state.statPage = (state.statPage || 0) + d; renderStats(); };
 $('btnStats').addEventListener('click', () => { state.statPage = 0; statModal.classList.add('open'); renderStats(); });   // 先開視窗再繪製：才量得到表格高度
 $('statNearBtn').addEventListener('click', () => { settings.near = !settings.near; saveSettings(); renderStats(); });   // 寫入設定（登入時會同步到雲端）
-window.addEventListener('resize', () => { if (statModal.classList.contains('open')) renderStats(); });   // 視窗大小改變：欄位顯示不同，高度重算
+onResize(renderStats);   // 視窗大小改變：欄位顯示不同，高度重算
 $('statPrev').addEventListener('click', () => turn(-1));
 $('statNext').addEventListener('click', () => turn(1));
-window.addEventListener('keydown', e => {   // 統計視窗開著時：← → 或 A D 換頁
-  const d = pageDir(e);
-  if (!statModal.classList.contains('open') || !d) return;
+onPageKey(() => statModal.classList.contains('open'), d => {   // 統計視窗開著時：← → 或 A D 換頁
   if ((d < 0 && !$('statPrev').disabled) || (d > 0 && !$('statNext').disabled)) turn(d);
-  e.preventDefault();
 });
-$('statClose').addEventListener('click', () => statModal.classList.remove('open'));
-statModal.addEventListener('click', e => { if (e.target === statModal) statModal.classList.remove('open'); });
+bindModal(statModal, $('statClose'));

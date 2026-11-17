@@ -7,7 +7,7 @@ import { t } from '../../i18n/i18n.js';
 import { loadBook } from '../../storage/book.js';
 import { state, curLevel, curGroup, solvedGroups, skyLabel } from '../../state/state.js';
 import { pickLang } from '../../i18n/i18n.js';
-import { $, escapeHtml } from '../dom.js';
+import { $, escapeHtml, bindModal } from '../dom.js';
 import { refresh } from '../render.js';
 import { STAR } from '../svg.js';
 
@@ -50,5 +50,4 @@ $('groupBody').addEventListener('click', e => {
   }
   groupModal.classList.remove('open');
 });
-$('groupClose').addEventListener('click', () => groupModal.classList.remove('open'));
-groupModal.addEventListener('click', e => { if (e.target === groupModal) groupModal.classList.remove('open'); });
+bindModal(groupModal, $('groupClose'));

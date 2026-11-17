@@ -195,6 +195,7 @@ Deine Cloud-Daten bleiben erhalten und kommen bei der nächsten Anmeldung zurüc
     'toast.pick':`Wähle zuerst ein Teil auf dem Spielfeld aus`,
     'toast.reset':`Spielfeld zurückgesetzt`,
     'toast.noUndo':`Nichts zum Rückgängigmachen`,
+    'toast.storageFull':'Der Gerätespeicher ist voll – neue Änderungen gehen beim Neuladen verloren',
     'toast.new':(lv, n) => `Gelöst! Neue Lösung gespeichert (${lv}, Nr. ${n})`,
     'toast.dup':`Gelöst! Diese Lösung hast du bereits gesammelt (Drehungen und Spiegelungen zählen als gleich).`,
     'toast.near':`Fast-Lösung +1`,

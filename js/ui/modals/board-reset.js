@@ -4,7 +4,7 @@ import { isRecordedSolution } from '../../game/solve.js';
 import { t } from '../../i18n/i18n.js';
 import { state, freshPieces, boardKey } from '../../state/state.js';
 import { updateUndo } from '../../storage/history.js';
-import { $ } from '../dom.js';
+import { $, bindModal } from '../dom.js';
 import { toast } from '../toast.js';
 import { renderBoard } from '../render-board.js';
 import { renderTray } from '../render-tray.js';
@@ -24,6 +24,4 @@ function doResetBoard() {
 }
 $('btnReset').addEventListener('click', askResetBoard);
 $('brdConfirm').addEventListener('click', doResetBoard);
-$('brdCancel').addEventListener('click', () => brdModal.classList.remove('open'));
-$('brdClose').addEventListener('click', () => brdModal.classList.remove('open'));
-brdModal.addEventListener('click', e => { if (e.target === brdModal) brdModal.classList.remove('open'); });
+bindModal(brdModal, [$('brdCancel'), $('brdClose')]);

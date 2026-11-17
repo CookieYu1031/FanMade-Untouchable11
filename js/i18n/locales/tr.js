@@ -207,6 +207,7 @@ export default {
     'toast.pick':`Önce tahtadan bir parça seçin`,
     'toast.reset':`Tahta sıfırlandı`,
     'toast.noUndo':`Geri alınacak bir şey yok`,
+    'toast.storageFull':'Cihaz depolama alanı dolu – yeni değişiklikler sayfa yenilenince kaybolur',
     'toast.new':(lv, n) => `Çözüldü! Yeni çözüm kaydedildi (${lv}, #${n})`,
     'toast.dup':`Çözüldü! Bu çözümü zaten topladınız (döndürmeler ve aynalamalar aynı sayılır).`,
     'toast.near':`Yakın çözüm +1`,

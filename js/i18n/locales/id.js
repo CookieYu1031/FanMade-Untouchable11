@@ -207,6 +207,7 @@ export default {
     'toast.pick':`Pilih keping di papan terlebih dahulu`,
     'toast.reset':`Papan diatur ulang`,
     'toast.noUndo':`Tidak ada yang dapat diurungkan`,
+    'toast.storageFull':'Penyimpanan perangkat penuh – perubahan baru tidak akan tersimpan setelah dimuat ulang',
     'toast.new':(lv, n) => `Selesai! Solusi baru disimpan (${lv}, #${n})`,
     'toast.dup':`Selesai! Anda sudah mengumpulkan solusi ini (putaran dan cerminan dianggap sama).`,
     'toast.near':`Solusi hampir +1`,

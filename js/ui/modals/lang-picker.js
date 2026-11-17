@@ -4,7 +4,7 @@
    每列 4 / 3 / 2 欄依視窗寬度決定；放不下就分頁，翻頁列在視窗外下方中間（取代問題回報小字）。
    鍵盤：← → ↑ ↓ 在語言格間移動（到頁尾自動翻頁）、PageUp / PageDown 翻頁、Enter / 空白鍵選取、Esc 回設定畫面。 */
 import { LANGS, LANG_INFO, getLang, sortLangs } from '../../i18n/i18n.js';
-import { $, escapeHtml, isRtl } from '../dom.js';
+import { $, escapeHtml, isRtl, onResize } from '../dom.js';
 
 const btn = $('selLang'), cur = $('langCur'), setModal = $('setModal'), setBody = $('setBody'), body = $('langBody');
 const allEl = $('langAll'), nav = $('langNav'), prev = $('langPrev'), next = $('langNext'), pg = $('langPg');
@@ -56,6 +56,7 @@ function layout(toCurrent = false) {   // 欄數與語言格全部重算（開�
 const tiles = () => [...body.querySelectorAll('.lopt')];
 
 function open() {
+  allFonts();
   current = getLang();
   body.style.height = setBody.getBoundingClientRect().height + 'px';   // 內容高度與設定畫面相同，視窗大小不變
   setBody.hidden = true; body.hidden = false;
@@ -89,6 +90,9 @@ export function syncLangPicker() {
 export const initLangPicker = fn => { onPick = fn; syncLangPicker(); };
 
 btn.addEventListener('click', open);
+// 語言格用各語言自己的字型顯示原名稱：開啟前（游標移到 / 焦點落在語言按鈕上）就先載入全部網頁字型（見 index.html 的 u11Fonts）
+const allFonts = () => { if (window.u11Fonts) window.u11Fonts('*'); };
+['pointerenter', 'pointerdown', 'focus'].forEach(ev => btn.addEventListener(ev, allFonts, { once: true }));
 body.addEventListener('click', e => {
   const o = e.target.closest('.lopt'); if (!o) return;
   const l = o.dataset.lang;
@@ -97,7 +101,7 @@ body.addEventListener('click', e => {
 });
 prev.addEventListener('click', () => turn(-1));
 next.addEventListener('click', () => turn(1));
-window.addEventListener('resize', () => { if (isLangView() && setModal.classList.contains('open')) layout(); });
+onResize(() => { if (isLangView() && setModal.classList.contains('open')) layout(); });
 
 // Esc 只回到設定畫面，不要連設定視窗一起關掉：用 capture 搶在 keyboard.js 之前處理
 document.addEventListener('keydown', e => {

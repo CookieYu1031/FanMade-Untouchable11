@@ -195,6 +195,7 @@ Vaše data v cloudu zůstanou zachována a po opětovném přihlášení se vrá
     'toast.pick':`Nejprve vyberte dílek na hrací ploše`,
     'toast.reset':`Hrací plocha obnovena`,
     'toast.noUndo':`Není co vracet zpět`,
+    'toast.storageFull':'Úložiště zařízení je plné – nové změny se po obnovení stránky neuloží',
     'toast.new':(lv, n) => `Vyřešeno! Nové řešení uloženo (${lv}, č. ${n})`,
     'toast.dup':`Vyřešeno! Toto řešení už máte nasbírané (otočení a zrcadlení se počítají jako stejné).`,
     'toast.near':`Téměř řešení +1`,

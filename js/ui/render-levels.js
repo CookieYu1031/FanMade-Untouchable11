@@ -2,7 +2,7 @@
 import { LEVEL_ORDER, LV_COLORS, LV_INK } from '../core/config.js';
 import { settings } from '../state/settings.js';
 import { state, curLevel, lvName, gameTitle, typedOf } from '../state/state.js';
-import { $, els } from './dom.js';
+import { $, els, onResize } from './dom.js';
 
 // 頁首標題：預設單行；若標題（含自動換行後）壓到右下角的「規則與資訊 / 設定」按鈕，
 // 就在冒號後換行（如「Untouchable 11:」/「Master Challenge」）。沒有冒號的標題維持原樣。
@@ -39,7 +39,7 @@ export function fitHeroTitle() {
   layoutTitle(h, acts, gameTitle(L));
   hero.style.minHeight = max + 'px';
 }
-window.addEventListener('resize', () => fitHeroTitle());
+onResize(fitHeroTitle);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitHeroTitle());
 
 export function renderLevels() {

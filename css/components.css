@@ -10,6 +10,9 @@
   display:grid;place-items:center;padding:0}
 .ibtn{-webkit-tap-highlight-color:transparent}
 .ibtn--sm{width:30px;height:30px}
+/* 點擊範圍：外觀不變，四周各多 3px 可點（相鄰按鈕間距 6px，不會互相重疊），讓 30px 的小按鈕在觸控時比較好按 */
+.ibtn{position:relative}
+.ibtn::before{content:"";position:absolute;inset:-3px;border-radius:50%}
 @media (hover:hover){.ibtn:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--ink)}}   /* 觸控裝置沒有真正的 hover，點完會殘留一圈，所以只在有滑鼠時才顯示 */
 .ibtn:disabled{opacity:.35;cursor:default}
 .ibtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}

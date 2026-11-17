@@ -1,6 +1,6 @@
 /* 視窗大小改變的處理 */
 import { applyMode, state } from '../state/state.js';
-import { els } from './dom.js';
+import { els, onResize } from './dom.js';
 import { refresh } from './render.js';
 import { fitBoard, renderBoard } from './render-board.js';
 import { renderTray } from './render-tray.js';
@@ -16,7 +16,7 @@ export function reflow() {
   if (applyMode()) refresh();
   else { fitBoard(); renderBoard(); renderTray(); syncTools(); }
 }
-window.addEventListener('resize', () => {
+onResize(() => {
   if (state.drag && state.drag.moved) return;
   const w = window.innerWidth, widthSame = w === lastW; lastW = w;
   if (widthSame && !state.immersive && isSmall() && window.matchMedia('(pointer:coarse)').matches) return;

@@ -17,7 +17,23 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
                             && (doc == 'settings' || doc == 'meta' || doc == 'boards')
                             // 盤面文件：boards 必須是 map，且最多 60 個盤面（目前約 12 個）
-                            && (doc != 'boards' || (request.resource.data.boards is map && request.resource.data.boards.size() <= 60));
+                            && (doc != 'boards' || (request.resource.data.boards is map && request.resource.data.boards.size() <= 60))
+                            && (doc != 'settings' || validSettings(request.resource.data))
+                            && (doc != 'meta' || validMeta(request.resource.data));
+    }
+    // 設定文件：只允許 js/cloud/sync.js 的 settingsPayload 會寫的欄位（舊版可能少幾個欄位，所以只限制「不能多」與型別）
+    function validSettings(d) {
+      return d.keys().hasOnly(['nick', 'lang', 'theme', 'extra', 'rank', 'aid', 'near', 'hideBook', 'vol', 'musicVol'])
+          && (!('nick' in d) || (d.nick is string && d.nick.size() <= 20))
+          && (!('lang' in d) || (d.lang is string && d.lang.size() <= 10))
+          && (!('theme' in d) || d.theme in ['light', 'dark'])
+          && (!('vol' in d) || (d.vol is int && d.vol >= 0 && d.vol <= 10))
+          && (!('musicVol' in d) || (d.musicVol is int && d.musicVol >= 0 && d.musicVol <= 10));
+    }
+    // meta 文件：rev / brev 為最後更新時間（毫秒整數）
+    function validMeta(d) {
+      return d.keys().hasOnly(['rev', 'brev'])
+          && (!('rev' in d) || d.rev is int) && (!('brev' in d) || d.brev is int);
     }
     match /users/{uid}/book/{doc} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
@@ -37,7 +53,9 @@ service cloud.firestore {
                             && request.resource.data.c4 is int && request.resource.data.c4 >= 0 && request.resource.data.c4 <= 100000000
                             && request.resource.data.m4 is int && request.resource.data.m4 >= 0 && request.resource.data.m4 <= 100000000
                             && request.resource.data.near is int && request.resource.data.near >= 0 && request.resource.data.near <= 999999
-                            && request.resource.data.ct is int && request.resource.data.mt is int
+                            && request.resource.data.v is int
+                            && request.resource.data.ct is int && request.resource.data.ct >= 0
+                            && request.resource.data.mt is int && request.resource.data.mt >= 0
                             && request.resource.data.ck is string && request.resource.data.ck.matches('^[0-9]{29}' + uid + '$')
                             && request.resource.data.mk is string && request.resource.data.mk.matches('^[0-9]{38}' + uid + '$');
     }

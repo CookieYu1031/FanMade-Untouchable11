@@ -1,5 +1,6 @@
 /* 簡約音效（Web Audio 即時合成，不需任何音檔） */
 import { settings } from '../state/settings.js';
+import { audioCtx } from './ctx.js';
 
 export const Sfx = (() => {
   let ctx = null, master = null;
@@ -7,8 +8,8 @@ export const Sfx = (() => {
     if (settings.vol <= 0) return null;
     try {
       if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-        ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
+        ctx = audioCtx(); if (!ctx) return null;   // 與背景音樂共用（見 ctx.js）
+        master = ctx.createGain(); master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') ctx.resume();
       master.gain.value = Math.pow(settings.vol / 10, 1.6) * 0.5;

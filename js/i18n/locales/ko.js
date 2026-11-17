@@ -207,6 +207,7 @@ export default {
     'toast.pick':'먼저 틀 안의 조각을 눌러 주세요',
     'toast.reset':'판을 초기화했습니다',
     'toast.noUndo':'되돌릴 단계가 없습니다',
+    'toast.storageFull':'기기 저장 공간이 가득 찼습니다. 새 변경 사항은 새로고침하면 사라집니다',
     'toast.new':(lv, n) => `클리어! 새 정답이 수록되었습니다 (${lv} #${n})`,
     'toast.dup':'클리어! 이미 수록된 정답입니다 (회전하거나 뒤집어서 같은 것도 같은 정답으로 봅니다)',
     'toast.near':'근사해 +1',

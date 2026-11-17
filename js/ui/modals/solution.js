@@ -4,7 +4,7 @@ import { LV_COLORS, LV_INK } from '../../core/config.js';
 import { loadBook } from '../../storage/book.js';
 import { settings } from '../../state/settings.js';
 import { state, curLevel, lvLong, itemTag } from '../../state/state.js';
-import { $, els } from '../dom.js';
+import { $, els, bindModal } from '../dom.js';
 import { solutionSVG, newestFirst } from '../render-book.js';
 
 export const solModal = $('solModal');
@@ -42,5 +42,4 @@ $('solNext').addEventListener('click', () => stepSolution(1));
 [els.bookThumbs, $('nearThumbs')].forEach(box => box.addEventListener('click', e => {
   const b = e.target.closest('[data-key]'); if (b) openSolution(b);
 }));
-$('solClose').addEventListener('click', () => solModal.classList.remove('open'));
-solModal.addEventListener('click', e => { if (e.target === solModal) solModal.classList.remove('open'); });
+bindModal(solModal, $('solClose'));

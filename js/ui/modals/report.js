@@ -4,7 +4,7 @@
 import { t } from '../../i18n/i18n.js';
 import { cloud, rankApi } from '../../cloud/sync.js';
 import { settings } from '../../state/settings.js';
-import { $ } from '../dom.js';
+import { $, bindModal } from '../dom.js';
 import { toast } from '../toast.js';
 
 const modal = $('reportModal'), form = $('rptForm'), subj = $('rptSubject'), body = $('rptBody'), send = $('rptSend');
@@ -40,8 +40,7 @@ $('setReport').addEventListener('click', () => {
   modal.classList.add('open');
   subj.focus({ preventScroll: true });
 });
-$('rptClose').addEventListener('click', close);
-modal.addEventListener('click', e => { if (e.target === modal) close(); });
+bindModal(modal, $('rptClose'), close);
 
 form.addEventListener('submit', async e => {
   e.preventDefault();

@@ -195,6 +195,7 @@ Vos données dans le cloud sont conservées et reviendront à votre prochaine co
     'toast.pick':`Sélectionnez d'abord une pièce sur le plateau`,
     'toast.reset':`Plateau réinitialisé`,
     'toast.noUndo':`Rien à annuler`,
+    'toast.storageFull':'Le stockage de l’appareil est plein : les nouvelles modifications seront perdues au rechargement',
     'toast.new':(lv, n) => `Résolu ! Nouvelle solution enregistrée (${lv}, n° ${n})`,
     'toast.dup':`Résolu ! Cette solution a déjà été collectée (rotations et symétries comptent comme identiques).`,
     'toast.near':`Quasi-solution +1`,

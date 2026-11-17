@@ -1,14 +1,12 @@
 /* 鍵盤：A 左轉、D 右轉、S 鏡像、X 收回、Z 返回上一步、空格鍵 換出 / 收起拼圖盤（沉浸模式）、Esc 收起拼圖盤 / 離開沉浸模式 */
 import { state } from '../state/state.js';
 import { transformSelected, returnSelected } from './interaction/transform.js';
-import { cancelHold } from './interaction/drag.js';
 import { undo } from './interaction/undo.js';
 import { toggleFan, isFanOpen, setFanOpen, exitImmersive } from './immersive.js';
 import { pageDir } from './dom.js';
 import { solModal, stepSolution } from './modals/solution.js';
 
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.drag && state.drag.hold) { cancelHold(); return; }
   if (e.key === 'Escape' && state.immersive && !document.querySelector('.modal.open')) {   // 沉浸模式：先收起拼圖盤，再按一次離開沉浸模式
     if (isFanOpen()) setFanOpen(false); else exitImmersive();
     return;

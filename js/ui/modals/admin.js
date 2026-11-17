@@ -8,7 +8,7 @@
 import { getLang, LANG_INFO } from '../../i18n/i18n.js';
 import { cloud, onCloud, rankApi, dayOf, lvField } from '../../cloud/sync.js';
 import { levelOf, LV_COLORS, LV_INK } from '../../core/config.js';
-import { $, escapeHtml, pageDir } from '../dom.js';
+import { $, escapeHtml, onPageKey, bindModal } from '../dom.js';
 
 const STR = {
   zh: {
@@ -174,14 +174,14 @@ function draw() {
   syncPager();
 }
 async function show(force) {
-  const my = ++gen, c = cache[tab];
+  const my = ++gen, cur = tab, c = cache[cur];   // cur：這次要載入的分頁（載入期間玩家可能切到別的分頁，結果要存回原本的分頁）
   drawTabs();
   if (c && !force && Date.now() - c.at < CACHE_MS) { draw(); return; }
   if (c) draw(); else { bodyEl.innerHTML = `<div class="admstate">${S().loading}</div>`; syncPager(); }
   try {
-    const data = await ({ site: loadSite, levels: loadLevels, reports: loadReports }[tab])();
-    if (tab === 'reports') reports = data;
-    cache[tab] = { at: Date.now(), data };
+    const data = await ({ site: loadSite, levels: loadLevels, reports: loadReports }[cur])();
+    if (cur === 'reports') reports = data;
+    cache[cur] = { at: Date.now(), data };
     if (my !== gen) return;
     draw(); badge();
   } catch (e) {
@@ -198,16 +198,11 @@ $('btnAdmin').addEventListener('click', () => {
   modal.classList.add('open'); show();
   if (!cache.reports) loadReports().then(r => { reports = r; cache.reports = { at: Date.now(), data: r }; badge(); }).catch(() => { /* 沒有權限 / 離線：切到問題回報分頁時會顯示錯誤 */ });   // 先載入回報，分頁上才有未處理數量
 });
-$('admClose').addEventListener('click', () => modal.classList.remove('open'));
-modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+bindModal(modal, $('admClose'));
 tabs.forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; show(); }));
 $('admPrev').addEventListener('click', () => turn(-1));
 $('admNext').addEventListener('click', () => turn(1));
-window.addEventListener('keydown', e => {   // 管理員面板開著、窄視窗的網站 / 關卡統計：← → 或 A D 換頁
-  const d = pageDir(e);
-  if (!modal.classList.contains('open') || !d || !narrow.matches || !PAGES[tab] || pager.classList.contains('hide')) return;
-  turn(d); e.preventDefault();
-});
+onPageKey(() => modal.classList.contains('open') && narrow.matches && !!PAGES[tab] && !pager.classList.contains('hide'), turn);   // 管理員面板開著、窄視窗的網站 / 關卡統計：← → 或 A D 換頁
 bodyEl.addEventListener('click', async e => {
   if (e.target.closest('#admRetry')) { show(true); return; }
   const it = e.target.closest('.admitem');

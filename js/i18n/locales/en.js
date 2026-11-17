@@ -207,6 +207,7 @@ export default {
     'toast.pick':'Select a piece on the board first',
     'toast.reset':'Board reset',
     'toast.noUndo':'Nothing to undo',
+    'toast.storageFull':'Device storage is full – new changes won’t be kept after reloading',
     'toast.new':(lv, n) => `Solved! New solution saved (${lv}, #${n})`,
     'toast.dup':'Solved! You have already collected this solution (rotations and mirrors count as the same).',
     'toast.near':'Near solution +1',

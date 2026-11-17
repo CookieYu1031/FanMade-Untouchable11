@@ -2,7 +2,7 @@
 import { Sfx } from '../../audio/sfx.js';
 import { evaluate } from '../../game/solve.js';
 import { pushHistory } from '../../storage/history.js';
-import { state, curPieces, dims, getP, shapeOf, clamp, clonePieces, colorOf, boardKey } from '../../state/state.js';
+import { state, curPieces, dims, getP, shapeOf, clamp, clonePieces, colorOf } from '../../state/state.js';
 import { els } from '../dom.js';
 import { miniSVG, cellRects } from '../svg.js';
 import { cellsOf } from '../../core/matrix.js';
@@ -51,12 +51,16 @@ export function updateGhost() {
 }
 function placeGhost() {
   const d = state.drag, m = shapeOf(getP(d.id)), pad = settings.aid ? 1 : 0;   // 輔助模式的殘影四周各多 0.5 格
-  d.ghost.style.left = d.cx - (m[0].length + pad) * state.cell / 2 + 'px';
-  d.ghost.style.top = d.cy - (m.length + pad) * state.cell / 2 + 'px';
+  // 用 transform 移動（不觸發重新排版；殘影帶有陰影濾鏡，改 left / top 每一幀都要重排重繪）
+  const x = d.cx - (m[0].length + pad) * state.cell / 2, y = d.cy - (m.length + pad) * state.cell / 2;
+  d.ghost.style.transform = `translate(${x}px,${y}px)`;
 }
 // 底板上的半透明吸附預覽
 export function movePreview() {
   const d = state.drag, p = getP(d.id), snap = snapFromPointer(d.cx, d.cy, p);
+  const key = snap ? [p.rot, p.flip, snap.x, snap.y, settings.aid].join() : '';
+  if (key === d.prevKey) return;   // 吸附位置沒變：不重畫預覽
+  d.prevKey = key;
   if (!snap) { els.gPreview.innerHTML = ''; return; }
   const cells = cellsOf(shapeOf(p)).map(([x, y]) => [snap.x + x, snap.y + y]);
   const pal = colorOf(p.id);
@@ -76,8 +80,9 @@ function onMove(e) {
     updateGhost();
     renderBoard(); renderTray();
   }
-  placeGhost(); movePreview();
+  if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; if (state.drag && state.drag.ghost) { placeGhost(); movePreview(); } });   // 指標事件可能比畫面更新頻繁：每個影格只更新一次
 }
+let moveRaf = 0;
 function onUp(e) {
   if (state.drag && state.drag.pid != null && e.pointerId !== state.drag.pid) return;   // 其他手指離開不結束拖曳
   window.removeEventListener('pointermove', onMove);
@@ -105,58 +110,8 @@ function finishPlace(d, x, y) {
   renderBoard(); renderTray();
   evaluate();
 }
-// 取消吸附（Esc / 右鍵）：恢復成拿起之前的樣子（從方框拿起的拼圖會回到原位）
-export function cancelHold() {
-  const d = state.drag; if (!d || !d.hold) return;
-  d.ghost.remove(); els.gPreview.innerHTML = '';
-  if (d.before) state.boards[boardKey()] = d.before;
-  state.drag = null; state.selected = null; state.chain = null;
-  renderBoard(); renderTray();
-}
-// 收回：把吸附中的拼圖放回拼圖盤（若是從方框拿起的，可用「返回上一步」還原）
-export function returnHeld() {
-  const d = state.drag; if (!d || !d.hold) return;
-  d.ghost.remove(); els.gPreview.innerHTML = '';
-  const p = getP(d.id); p.placed = false; p.rot = 0; p.flip = false;
-  state.drag = null; state.selected = null; state.chain = null;
-  if (d.before && JSON.stringify(d.before) !== JSON.stringify(curPieces())) pushHistory(d.before);
-  Sfx.back();
-  renderBoard(); renderTray(); evaluate();
-}
-window.addEventListener('pointermove', e => {
-  const d = state.drag; if (!d || !d.hold) return;
-  if (d.touching != null && e.pointerId !== d.touching) return;   // 多點觸控：只跟著按住拼圖的那根手指
-  d.cx = e.clientX; d.cy = e.clientY; placeGhost(); movePreview();
-});
-// 吸附中按左鍵 = 放下（用 capture 先攔截，避免同時觸發別的拖曳 / 點選）
-window.addEventListener('pointerdown', e => {
-  const d = state.drag; if (!d || !d.hold || e.button > 0) return;
-  if (e.target.closest && e.target.closest('#pieceTools')) return;   // 點工具列按鈕：不當作放下
-  e.preventDefault(); e.stopPropagation();
-  if (e.pointerType === 'touch' || e.pointerType === 'pen') {
-    // 觸控：按下時只移動預覽（可以拖曳微調位置），手指放開才放下
-    d.touching = e.pointerId; d.cx = e.clientX; d.cy = e.clientY; placeGhost(); movePreview();
-    return;
-  }
-  state.drag = null; finishPlace(d, e.clientX, e.clientY);
-}, true);
-window.addEventListener('pointerup', e => {
-  const d = state.drag; if (!d || !d.hold || d.touching == null || e.pointerId !== d.touching) return;
-  state.drag = null; finishPlace(d, e.clientX, e.clientY);
-}, true);
-window.addEventListener('pointercancel', e => {
-  const d = state.drag; if (d && d.hold && d.touching === e.pointerId) d.touching = null;
-});
-// 捲動後，預覽位置要跟著重算
-window.addEventListener('scroll', () => { const d = state.drag; if (d && d.hold) movePreview(); }, { passive:true });
 window.addEventListener('contextmenu', e => {
-  const d = state.drag;
-  if (d && d.hold) {
-    e.preventDefault();
-    if (e.pointerType === 'touch' || d.touching != null) return;   // 觸控長按會跳出選單，不要因此取消
-    cancelHold(); return;
-  }
-  if (e.target.closest && e.target.closest('.card, .pc, .slice')) e.preventDefault();   // 長按拼圖不跳出系統選單
+  if (e.target.closest && e.target.closest('.card, .pc')) e.preventDefault();   // 長按拼圖不跳出系統選單
 });
 
 // ---- 事件綁定：拼圖盤 / 底板 ----

@@ -7,6 +7,7 @@
  *   自動開始：載入頁面後就嘗試播放；瀏覽器若擋下（多數瀏覽器規定要使用者操作過才能出聲），畫面上第一次點擊 / 觸碰 / 按鍵時立刻接著開始。
  *   音量見 settings.musicVol（0 = 關閉）。 */
 import { settings } from '../state/settings.js';
+import { audioCtx } from './ctx.js';
 
 const BPM = 66, BEAT = 60 / BPM, BAR = BEAT * 4, EIGHTH = BEAT / 2, AHEAD = 3;   // AHEAD：往前排程幾秒（分頁被節流時也不會斷）
 const PROG = [
@@ -34,8 +35,7 @@ export const Music = (() => {
   let ctx = null, out = null, bus = null, timer = 0, nextBar = 0, barIdx = 0, media = null, mediaOk = false, mediaBusy = false, mdNode = null;
 
   function build() {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC();
+    ctx = audioCtx(); if (!ctx) return false;   // 與音效共用（見 ctx.js）
     out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
     if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Untouchable 11', artist: 'BGM' }); } catch { /* 不支援媒體工作階段：忽略 */ } }
     ctx.onstatechange = () => {
@@ -53,7 +53,7 @@ export const Music = (() => {
   // 背景播放：把輸出同時接到一個 <audio> 元素（MediaStream），瀏覽器會把它當成「媒體播放」，切到別的分頁 / 視窗 / 鎖屏時不會被暫停；
   // 元素成功開始播放後才把直接輸出切掉（避免重複出聲）；被擋下（還沒有使用者操作）就維持直接輸出，下次有操作再試
   function routeMedia() {
-    if (!ctx || mediaOk || mediaBusy || !ctx.createMediaStreamDestination || !window.Audio) return;
+    if (!ctx || mediaOk || mediaBusy || !wanted() || !ctx.createMediaStreamDestination || !window.Audio) return;   // 音樂關閉時不接（共用的 AudioContext 可能只是因為音效而運轉）
     try {
       if (!mdNode) { mdNode = ctx.createMediaStreamDestination(); out.connect(mdNode); }
       const a = new Audio(); a.srcObject = mdNode.stream; a.setAttribute('playsinline', '');

@@ -6,7 +6,7 @@ import { Store } from '../../storage/store.js';
 import { cancelPersist, restoreBoards } from '../../storage/boards.js';
 import { settings, applyTheme } from '../../state/settings.js';
 import { state, curLevel } from '../../state/state.js';
-import { $ } from '../dom.js';
+import { $, bindModal } from '../dom.js';
 import { toast } from '../toast.js';
 import { refresh } from '../render.js';
 import { renderSettings } from './settings-view.js';
@@ -87,9 +87,10 @@ function askMerge(c) {
 }
 // 雲端資料套用到本機後：重新套用語言 / 背景並重繪
 // info.boards = 雲端盤面已寫入本機；info.level = 一併切到雲端記錄的關卡（登入時才會；回到分頁時的檢查不會切關）
-function applied(info = {}) {
+async function applied(info = {}) {
   if (info.boards) restoreBoards({ level: !!info.level });
-  setLang(settings.lang); applyTheme(); applyI18n(); Music.sync();   // 雲端設定可能含不同的音樂音量
+  await setLang(settings.lang);   // 雲端設定的語言（語言檔可能要先載入）
+  applyTheme(); applyI18n(); Music.sync();   // 雲端設定可能含不同的音樂音量
   if (curLevel().extra && !settings.extra) state.level = 8;
   state.selected = null; state.chain = null;
   refresh(); renderSettings(); renderStats(); render();
@@ -97,10 +98,8 @@ function applied(info = {}) {
 setHandlers({ askMerge, applied, notify: k => toast(t(k)) });
 
 // 登出：清除這台裝置上的所有資料（雲端資料保留）
-const logoutModal = $('logoutModal'), closeLogout = () => logoutModal.classList.remove('open');
-$('logoutClose').addEventListener('click', closeLogout);
-$('logoutCancel').addEventListener('click', closeLogout);
-logoutModal.addEventListener('click', e => { if (e.target === logoutModal) closeLogout(); });
+const logoutModal = $('logoutModal');
+bindModal(logoutModal, [$('logoutClose'), $('logoutCancel')]);
 $('logoutConfirm').addEventListener('click', async () => {
   const b = $('logoutConfirm'); b.disabled = true;
   try {

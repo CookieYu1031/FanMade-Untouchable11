@@ -28,8 +28,10 @@ setModal.addEventListener('click', e => { if (e.target === setModal) setModal.cl
 // 暱稱：輸入中只存本機；輸入完成（離開輸入框 / 按 Enter）才同步，暱稱變更屬於主動同步，不會每打一個字就送出一次
 $('nickInput').addEventListener('input', e => { settings.nick = e.target.value.trim().slice(0, 20); saveSettingsLocal(); });
 $('nickInput').addEventListener('change', () => saveSettings());
-initLangPicker(lang => {   // 語言選擇畫面點了新語言
-  settings.lang = lang; setLang(settings.lang); saveSettings();
+initLangPicker(async lang => {   // 語言選擇畫面點了新語言（語言檔第一次用到時要先載入）
+  settings.lang = lang; saveSettings();
+  await setLang(lang);
+  if (settings.lang !== lang) return;   // 載入期間又選了別的語言：交給最後那一次
   applyI18n(); refresh(); renderSettings();
 });
 $('segTheme').addEventListener('click', e => {

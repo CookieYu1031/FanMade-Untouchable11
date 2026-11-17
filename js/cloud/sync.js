@@ -227,7 +227,11 @@ const settle = () => { if (!pending.size && !bWaiting) { clearTick(); quietTick 
 export function syncNow() { clearTick(); return flushAll(); }
 // 主動同步：登記待傳項目後立刻同步（0.2 秒內的多個變動合併）；延遲同步：登記後等下一個定時點
 function queue(items, immediate) {
-  if (!cloud.user || !ready) return;
+  if (!cloud.user || !ready) {   // 未登入 / 尚未對帳（離線、SDK 載入失敗）：曾登入過就記下「有變動還沒上傳」，下次對帳時才會合併本機紀錄（同 scheduleBoards）
+    const st = Store.get(KEY_SYNC, null);
+    if (st && st.uid) setSync({ dirty: true });
+    return;
+  }
   items.forEach(i => pending.add(i)); setSync({ dirty: true });
   notify();   // 設定頁的狀態文字：有延遲項目在等待時顯示「等待自動同步」
   if (immediate && quotaFull()) immediate = false;   // 用量已滿：改成延遲同步，等下一個定時點
@@ -390,8 +394,8 @@ function flush() {
 async function reconcileBook({ fs, db, uid, prev, same, cloudRev, local }) {
   const [bs, ss] = await Promise.all([fs.getDocs(fs.collection(db, 'users', uid, 'book')), fs.getDoc(fs.doc(db, 'users', uid, 'data', 'settings'))]);
   const rawBook = docsToBook(bs.docs.map(d => d.data()));
-  mirror = bookToDocs(rawBook);   // mirror = 雲端實際的文件內容
-  const cloudBook = splitStarBook(docsToBook(bs.docs.map(d => d.data())));   // 舊資料：皇冠挑戰的獵戶解答搬到 lv 12.1（與 mirror 不同 → 會補傳）
+  mirror = bookToDocs(rawBook);   // mirror = 雲端實際的文件內容（已轉成字串，之後 rawBook 被搬動也不影響）
+  const cloudBook = splitStarBook(rawBook);   // 舊資料：皇冠挑戰的獵戶解答搬到 lv 12.1（與 mirror 不同 → 會補傳）
   const lc = countBook(local), localHas = lc.sol + lc.near > 0;
   let book = cloudBook, merge = true;
   if (!same && localHas) { merge = await handlers.askMerge(lc); if (merge) book = mergeBooks(cloudBook, local); }

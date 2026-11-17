@@ -1,34 +1,16 @@
 /* 多語系 —— 英(美) / 英(英) / 繁中 / 簡中 / 日 / 韓 / 法 / 德 / 西 / 葡(巴西) / 義 / 俄 / 荷 / 波 / 瑞典 / 捷克 / 烏克蘭 / 土耳其 / 希伯來 / 阿拉伯 / 越南 / 印尼 / 泰 / 印地（語言選擇視窗見 ui/modals/lang-picker.js）。靜態文字用 data-i18n* 屬性，動態文字用 t('key', ...參數)
    缺少翻譯時一律退回英文（見 langChain）；偵測不到語言時預設英文(美國)。
    新增語言：① locales/ 放一份語言檔 ② 在 LANG_INFO 登記（code = 按鈕上顯示的 ISO 代碼、label = 語言原名稱）③ levels.json 各關卡 / 星名補名稱
-            ④ index.html 的 Google Fonts 與載入畫面文字 ⑤ css/base.css 補該語言的字體 ⑥ 若要讓「依 IP 所在國家」自動選到它：在下方 COUNTRY_LANG 補國家代碼
+            ④ index.html 的網頁字型對照（FAM / NEED）、載入畫面文字 ⑤ css/base.css 補該語言的字體 ⑥ 若要讓「依 IP 所在國家」自動選到它：在下方 COUNTRY_LANG 補國家代碼
    由右至左書寫的語言（希伯來文、阿拉伯文）在 LANG_INFO 加 dir:'rtl'，並確認 css/rtl.css 涵蓋新增的版面 */
-import zh from './locales/zh.js';
-import zhCN from './locales/zh-CN.js';
-import ja from './locales/ja.js';
-import ko from './locales/ko.js';
+// 語言檔：英文（最後的保底語言）靜態載入，其他語言用到時才動態載入（見 loadLocale / setLang；index.html 會先 modulepreload 目前語言）
 import en from './locales/en.js';
-import enGB from './locales/en-GB.js';
-import fr from './locales/fr.js';
-import de from './locales/de.js';
-import es from './locales/es.js';
-import ptBR from './locales/pt-BR.js';
-import it from './locales/it.js';
-import ru from './locales/ru.js';
-import nl from './locales/nl.js';
-import pl from './locales/pl.js';
-import sv from './locales/sv.js';
-import cs from './locales/cs.js';
-import uk from './locales/uk.js';
-import tr from './locales/tr.js';
-import he from './locales/he.js';
-import ar from './locales/ar.js';
-import vi from './locales/vi.js';
-import id from './locales/id.js';
-import th from './locales/th.js';
-import hi from './locales/hi.js';
 
-const I18N = { en, 'en-GB': enGB, zh, 'zh-CN': zhCN, ja, ko, fr, de, es, 'pt-BR': ptBR, it, ru, nl, pl, sv, cs, uk, tr, he, ar, vi, id, th, hi };
+const I18N = { en };
+const loading = {};
+const loadLocale = l => I18N[l] ? Promise.resolve() : (loading[l] || (loading[l] = import(`./locales/${l}.js`)
+  .then(m => { I18N[l] = m.default; })
+  .catch(e => { delete loading[l]; console.error('locale load failed', l, e); })));   // 載入失敗：沿用英文，下次切換時再試
 const SANS_TC = '"Noto Sans TC","PingFang TC","Microsoft JhengHei"';
 const SANS_LAT = `"Noto Sans",${SANS_TC},system-ui,sans-serif`;   // 拉丁 / 西里爾字母語言（法 德 西 葡 義 俄 荷 波 瑞典 捷克 烏克蘭 土耳其 越南 印尼）
 // 語言清單：code = 設定按鈕上顯示的 ISO 語言代碼（如 zh-TW），label = 語言原名稱（選擇視窗用），html = <html lang>，locale = 日期 / 數字格式，font = 分享圖（canvas）用的字體，
@@ -113,9 +95,16 @@ export async function langFromIP() {
 }
 // 存檔 / 雲端裡的語言代碼不合法（或從沒設定過）→ 自動偵測
 export const normLang = l => LANGS.includes(l) ? l : detectLang();
-export const setLang = l => { LANG = normLang(l); };
+// 切換語言：先載入該語言（與基本語言，如 en-GB → en）的語言檔與網頁字型，再套用；連續切換時只套用最後一次
+let langGen = 0;
+export async function setLang(l) {
+  const n = normLang(l), my = ++langGen;
+  if (window.u11Fonts) window.u11Fonts(n);   // 網頁字型（見 index.html）
+  await Promise.all([n, LANG_INFO[n].base].filter(Boolean).map(loadLocale));
+  if (my === langGen) LANG = n;
+}
 
-// 查表順序：目前語言 → 同語系的基本語言（en-GB → en）→ 英文 → 中文（原始稿，最後保底）
+// 查表順序：目前語言 → 同語系的基本語言（en-GB → en）→ 英文 → 中文（原始稿；已載入時才會用到，各語言檔的 key 由 scripts/validate.mjs 確認齊全）
 export const langChain = (l = LANG) => [...new Set([l, LANG_INFO[l] && LANG_INFO[l].base, 'en', 'zh'].filter(Boolean))];
 // 從 { zh, 'zh-CN', ja, ko, en, fr… } 這類「各語言名稱」物件挑出目前語言的字串（缺少就退回英文）
 export const pickLang = o => { if (!o) return ''; const k = langChain().find(x => o[x] !== undefined); return k ? o[k] : ''; };

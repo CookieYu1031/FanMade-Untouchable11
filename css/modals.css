@@ -2,6 +2,8 @@
 .modal{position:fixed;inset:0;background:rgba(20,22,40,.55);display:none;place-items:center;z-index:60;
   padding:max(16px,var(--sat)) max(16px,var(--sar)) max(16px,var(--sab)) max(16px,var(--sal))}   /* 視窗內容避開動態島 / 底部手勢列 */
 .modal.open{display:grid}
+/* 視窗頂欄的面板：與外框貼齊（原本是每個視窗各寫一次的 inline 樣式） */
+.panel.panel--flat{margin:0;border:0;border-radius:0}
 .modal .box{background:var(--panel);border-radius:18px;width:min(660px,100%);overflow:hidden}
 .modal textarea{width:calc(100% - 28px);margin:12px 14px 0;height:200px;border-radius:10px;border:1px solid var(--line);
   background:var(--bg);color:var(--ink);padding:10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}

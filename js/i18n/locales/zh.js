@@ -207,6 +207,7 @@ export default {
     'toast.pick':'請先點選方框中的拼圖',
     'toast.reset':'已重置版圖',
     'toast.noUndo':'沒有可返回的步驟',
+    'toast.storageFull':'裝置儲存空間已滿，新的變更在重新整理後不會保留',
     'toast.new':(lv, n) => `過關！新解答已收錄（${lv} 第 ${n} 組）`,
     'toast.dup':'過關！已收錄過該解答（旋轉或鏡像後相同也視為同一組）',
     'toast.near':'近似解+1',

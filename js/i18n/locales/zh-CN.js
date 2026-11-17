@@ -207,6 +207,7 @@ export default {
     'toast.pick':'请先选中方框中的拼图',
     'toast.reset':'已重置图板',
     'toast.noUndo':'没有可撤销的步骤',
+    'toast.storageFull':'设备存储空间已满，新的变更在刷新页面后不会保留',
     'toast.new':(lv, n) => `过关！新解答已收录（${lv} 第 ${n} 组）`,
     'toast.dup':'过关！已收录过该解答（旋转或镜像后相同也视为同一组）',
     'toast.near':'近似解+1',

@@ -14,6 +14,25 @@ export const pageDir = e => {
   if (k === 'ArrowRight') return isRtl() ? -1 : 1;
   return k === 'a' ? -1 : k === 'd' ? 1 : 0;
 };
+// 視窗大小改變：拖動視窗邊框時 resize 會連續觸發很多次，這裡合併成「每個畫面影格最多執行一次」（每個 fn 各自合併）
+export function onResize(fn) {
+  let raf = 0;
+  window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fn(); }); });
+}
+// 翻頁快捷鍵（← → 或 A D，見 pageDir）：isOn() 為真（該視窗開著且可翻頁）時呼叫 step(-1 / +1) 並攔下按鍵
+export function onPageKey(isOn, step) {
+  window.addEventListener('keydown', e => {
+    const d = pageDir(e);
+    if (!d || !isOn()) return;
+    step(d); e.preventDefault();
+  });
+}
+// 一般視窗的關閉方式：✕ 按鈕、點視窗外的暗色背景（extra = 其他也算「背景」的元素，例如外層的排版容器）；close 預設為移除 .open
+export function bindModal(modal, closeBtns, close = () => modal.classList.remove('open'), extra = []) {
+  [].concat(closeBtns).forEach(b => b.addEventListener('click', close));
+  modal.addEventListener('click', e => { if (e.target === modal || extra.includes(e.target)) close(); });
+  return close;
+}
 export const els = {
   board: $('board'), gGrid: $('gGrid'), gAid: $('gAid'), gPieces: $('gPieces'), gPreview: $('gPreview'), gOverlay: $('gOverlay'),
   wrap: $('boardWrap'), tray: $('tray'), title: $('levelTitle'),

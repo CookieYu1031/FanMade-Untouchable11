@@ -1,6 +1,7 @@
 /* 進入點：載入設定檔 → 還原存檔 → 綁定介面 → 第一次繪製 */
 import { loadConfig } from './core/config.js';
-import { setLang, applyI18n, LANGS, browserLang, langFromIP } from './i18n/i18n.js';
+import { t, setLang, applyI18n, LANGS, browserLang, langFromIP } from './i18n/i18n.js';
+import { toast } from './ui/toast.js';
 import { settings, applyTheme, saveSettings } from './state/settings.js';
 import { Store, KEY_SET } from './storage/store.js';
 import { syncLangPicker } from './ui/modals/lang-picker.js';
@@ -55,14 +56,18 @@ async function detectLangByIP() {
   if (saved() || browserLang()) return;
   const l = await langFromIP();
   if (!l || l === settings.lang || saved()) return;   // 等待期間使用者自己選了語言就不覆蓋
-  settings.lang = l; setLang(l); saveSettings();
+  settings.lang = l; await setLang(l); saveSettings();
   applyI18n(); refresh(); syncLangPicker();
 }
 
+// 本機儲存空間已滿（見 storage/store.js）：提醒一次
+document.addEventListener('u11:storagefull', () => toast(t('toast.storageFull')));
+
 async function boot() {
+  const langP = setLang(settings.lang);   // 語言檔與設定檔同時下載
   try { await loadConfig(); } catch (err) { showLoadError(err); return; }
   initState();
-  setLang(settings.lang); applyTheme(); applyI18n();
+  await langP; applyTheme(); applyI18n();
   applyMode();
   restoreBoards();   // 還原上次各關卡的盤面與所在關卡（自動暫存；已登入者之後會再與雲端對帳）
   if (curLevel().extra && !settings.extra) state.level = 8;

@@ -12,7 +12,7 @@ import { levelOf } from '../../core/config.js';
 import { lvTag, lvName } from '../../state/state.js';
 import { computeScores, fmtInt, FULL, BASE_MAX, EXTRA_MAX, CHALLENGE, EXTRA } from '../../core/score.js';
 import { cloud, pushRank, rankApi } from '../../cloud/sync.js';
-import { $, pageDir } from '../dom.js';
+import { $, onResize, onPageKey, bindModal } from '../dom.js';
 
 const AHEAD = 3, BEHIND = 1, PAGE = 10;   // 預設顯示前面 3 位、後面 1 位；每次往上 / 往下多載入 10 位
 const BOARDS = [
@@ -151,7 +151,7 @@ function syncHeights() {
   if (!wasOpen) { infoModal.classList.remove('open'); infoModal.style.visibility = ''; }
   box.style.minHeight = ib.style.minHeight = Math.max(0, h) + 'px';
 }
-window.addEventListener('resize', () => { if (modal.classList.contains('open')) syncHeights(); });
+onResize(syncHeights);   // syncHeights 本身只在排行榜開著時才動作
 
 // ---------- 開啟 ----------
 function render() {
@@ -165,8 +165,7 @@ function render() {
   Promise.all(made.map(([b, col]) => loadBoard(b, col, sc, tk))).then(() => { if (tk === token) syncHeights(); });   // 名次文字等載入完成後可能改變高度：再量一次
 }
 $('btnRank').addEventListener('click', () => { page = 0; modal.classList.add('open'); render(); });
-$('rankClose').addEventListener('click', () => { modal.classList.remove('open'); token++; });
-modal.addEventListener('click', e => { if (e.target === modal || e.target === wrap) { modal.classList.remove('open'); token++; } });
+bindModal(modal, $('rankClose'), () => { modal.classList.remove('open'); token++; }, [wrap]);
 
 // ---------- 頂欄的「參與排行」開關 ----------
 // 關閉 → 不計分 / 不上榜，並立刻移除榜上已上傳的積分資料；重新開啟 → 當下重新計算並上傳（登入時屬於主動同步，與設定一起同步，見 js/cloud/sync.js）
@@ -194,12 +193,8 @@ function setPage(n) {
   $(p + 'Prev').addEventListener('click', () => setPage(page - 1));
   $(p + 'Next').addEventListener('click', () => setPage(page + 1));
 });
-window.addEventListener('keydown', e => {   // 排行榜 / 積分公式開著時：左右鍵換頁（只有小視窗才分頁）
-  const d = pageDir(e);
-  if (!d || !narrow() || !settings.extra) return;
-  if (!modal.classList.contains('open') && !infoModal.classList.contains('open')) return;
-  setPage(page + d); e.preventDefault();
-});
+onPageKey(() => narrow() && settings.extra && (modal.classList.contains('open') || infoModal.classList.contains('open')),   // 排行榜 / 積分公式開著時：左右鍵換頁（只有小視窗才分頁）
+  d => setPage(page + d));
 document.addEventListener('i18n', () => { if (modal.classList.contains('open')) render(); if (infoModal.classList.contains('open')) renderInfo(); });
 
 // ---------- 積分公式（左右分欄；開啟額外關卡才有大師榜）----------
@@ -247,5 +242,4 @@ function renderInfo() {
   body.append(cols);
 }
 $('rankInfoBtn').addEventListener('click', () => { renderInfo(); infoModal.classList.add('open'); });
-$('rankInfoClose').addEventListener('click', () => infoModal.classList.remove('open'));
-infoModal.addEventListener('click', e => { if (e.target === infoModal || e.target === infoWrap) infoModal.classList.remove('open'); });
+bindModal(infoModal, $('rankInfoClose'), undefined, [infoWrap]);
