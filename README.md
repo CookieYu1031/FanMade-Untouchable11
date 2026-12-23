@@ -33,7 +33,7 @@ npm run check      # 提交前檢查 = 資料 / 多語系 / 語言清單驗證 +
 - 統計資料來源：`visitors` / `visits`（`js/cloud/visit.js` 以 REST 記錄的匿名裝置造訪）、`members`（登入者的註冊日與各關已解組數，`js/cloud/sync.js`）、`reports`（玩家從設定視窗下方「問題回報」送出，需登入）。管理員面板（`js/ui/modals/admin.js`）只有繁體中文與英文。
 
 ## 結構
-- 專案設定：`package.json`（腳本與開發相依）、`eslint.config.js`、`.editorconfig`、`.gitattributes`、`.gitignore`、`.github/workflows/ci.yml`（CI）、`scripts/validate.mjs`（資料 / 多語系 / 語言清單 / HTML 驗證）、`manifest.webmanifest`（可安裝為 PWA）、`robots.txt` 與 `sitemap.xml`（SEO）
+- 專案設定：`package.json`（腳本與開發相依）、`eslint.config.js`、`.editorconfig`、`.gitattributes`、`.gitignore`、`.github/workflows/ci.yml`（CI）、`scripts/validate.mjs`（資料 / 多語系 / 語言清單 / HTML 驗證）、`manifest.webmanifest`（可安裝為 PWA）、`sitemap.xml`（SEO）
 - `index.html`：頁面結構（所有視窗的 HTML），以及內嵌的載入畫面（`#loader`；由 `js/ui/loader.js` 在第一次繪製完成後收起）
 - `assets/`：網頁縮圖（`thumbnail.png`，供社群分享預覽的 `og:image` 使用）、網站圖示（`icon.svg`，及 `icon-32.png`、`icon-192.png`；第 12 號拼圖的轉向版、透明背景）
 - `data/`：設定檔
