@@ -2,7 +2,7 @@
 
 ## 回報安全問題
 若發現安全漏洞（例如 Firestore 規則可被繞過、XSS、資料外洩），請**不要**直接開公開的 Issue。
-請透過 GitHub 的 [Private vulnerability reporting](https://github.com/CookieYu1031/untouchable11/security/advisories/new) 私下回報，並附上重現步驟。
+請透過 GitHub 的 [Private vulnerability reporting](https://github.com/CookieYu1031/FanMade-Untouchable11/security/advisories/new) 私下回報，並附上重現步驟。
 
 ## 專案的安全設計
 - 純靜態網站，沒有自建後端；雲端功能只使用 Firebase Auth（Google 登入）與 Cloud Firestore。

@@ -1,7 +1,7 @@
 # Untouchable 11
 
 > **粉絲作品聲明（Fan-made）**
-> 本專案為開發者 Cookie Yu 個人學習用途之非營利粉絲致敬作品，為非官方作品，與原作者及實體發行商無任何商業合作關係。《Untouchable 11》及其衍伸作品之拼圖設計與名稱相關權利（如有）歸原作者 Peter Grabarchuk 與 Carl Hoff 所有，不在本專案授權範圍內。若有任何侵權疑慮，請透過 [GitHub Issues](https://github.com/CookieYu1031/untouchable11/issues) 聯絡開發者，將立即處理或移除。
+> 本專案為開發者 Cookie Yu 個人學習用途之非營利粉絲致敬作品，為非官方作品，與原作者及實體發行商無任何商業合作關係。《Untouchable 11》及其衍伸作品之拼圖設計與名稱相關權利（如有）歸原作者 Peter Grabarchuk 與 Carl Hoff 所有，不在本專案授權範圍內。若有任何侵權疑慮，請透過 [GitHub Issues](https://github.com/CookieYu1031/FanMade-Untouchable11/issues) 聯絡開發者，將立即處理或移除。
 
 ## 致謝與參考
 - 拼圖作者：[Peter Grabarchuk](https://grabarchukpuzzles.com/)、[Carl Hoff](https://www.youtube.com/@Carl_Hoff)
